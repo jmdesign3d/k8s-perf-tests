@@ -52,6 +52,7 @@
 {{$WATCH_CACHE_LAG_THRESHOLD := DefaultParam .CL2_WATCH_CACHE_LAG_THRESHOLD 90}}
 {{$ENABLE_VIOLATIONS_FOR_INFORMER_CACHE_LAG := DefaultParam .CL2_ENABLE_VIOLATIONS_FOR_INFORMER_CACHE_LAG true}}
 {{$INFORMER_CACHE_LAG_THRESHOLD := DefaultParam .CL2_INFORMER_CACHE_LAG_THRESHOLD 90}}
+{{$CREATE_PHASE_POD_STARTUP_THRESHOLD := DefaultParam .CL2_CREATE_PHASE_POD_STARTUP_THRESHOLD "24h"}}
 
 # Probe measurements shared parameter
 {{$PROBE_MEASUREMENTS_CHECK_PROBES_READY_TIMEOUT := DefaultParam .CL2_PROBE_MEASUREMENTS_CHECK_PROBES_READY_TIMEOUT "15m"}}
@@ -245,7 +246,11 @@ steps:
     Params:
       action: {{$action}}
       labelSelector: group = load
-      threshold: 1h # TODO(https://github.com/kubernetes/perf-tests/issues/1024): Ideally, this should be 5s
+      # Phase-aggregate diagnostic only. The official pod-startup SLO is a
+      # rolling 5-min-window p99 (slos.md), measured separately by the
+      # steady-state PodStartupLatency measurement. See perf-tests #1024.
+      # TODO(https://github.com/kubernetes/perf-tests/issues/1024): Ideally, this should be 5s
+      threshold: {{$CREATE_PHASE_POD_STARTUP_THRESHOLD}}
 {{if $ENABLE_IN_CLUSTER_NETWORK_LATENCY}}
   - Identifier: InClusterNetworkLatency
     Method: InClusterNetworkLatency
